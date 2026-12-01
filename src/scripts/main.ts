@@ -512,10 +512,46 @@ function reelBlocked() {
   return !!r && r.top < innerHeight * 0.6 && r.bottom > innerHeight * 0.4;
 }
 
+/* The book card takes over the same corner from the book section down */
+const bookMini = $('[data-book-mini]');
+const bookSection = $('#book');
+const BOOK_KEY = 'yzn-book-dismissed';
+let bookDismissed = false;
+try {
+  bookDismissed = sessionStorage.getItem(BOOK_KEY) === '1';
+} catch {
+  /* storage unavailable */
+}
+$('[data-book-dismiss]')?.addEventListener('click', () => {
+  bookDismissed = true;
+  bookMini?.classList.remove('is-visible');
+  try {
+    sessionStorage.setItem(BOOK_KEY, '1');
+  } catch {
+    /* not remembered this time */
+  }
+});
+
+function inBookZone() {
+  return !!bookSection && bookSection.getBoundingClientRect().top < innerHeight * 0.8;
+}
+
+function updateBookMini(footerEl: Element) {
+  if (!bookMini) return;
+  const r = bookSection?.getBoundingClientRect();
+  // Hidden while the book section itself is on screen: it already shows the book
+  const onSection = !!r && r.top < innerHeight && r.bottom > 0;
+  const show = !bookDismissed && inBookZone() && !onSection && footerEl.getBoundingClientRect().top > innerHeight;
+  bookMini.classList.toggle('is-visible', show);
+}
+
 function updateReelMini(heroEl: Element | null, footerEl: Element | null) {
-  if (!reelMini || !heroEl || !footerEl) return;
+  if (!heroEl || !footerEl) return;
+  updateBookMini(footerEl);
+  if (!reelMini) return;
   const show =
     !reelDismissed &&
+    !inBookZone() &&
     heroEl.getBoundingClientRect().bottom < innerHeight * 0.5 &&
     footerEl.getBoundingClientRect().top > innerHeight &&
     !reelBlocked();

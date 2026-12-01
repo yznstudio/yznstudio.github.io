@@ -10,6 +10,8 @@ import WorksList from './WorksList.astro';
 import Rings from './Rings.astro';
 import About from './About.astro';
 import Testimonials from './Testimonials.astro';
+import BookPromo from './BookPromo.astro';
+import BookMini from './BookMini.astro';
 import Brief from './Brief.astro';
 import Faq from './Faq.astro';
 import Footer from './Footer.astro';
@@ -39,6 +41,7 @@ const { lang } = Astro.props;
   <PaperStack lang={lang} />
   <WorksList lang={lang} />
   <Rings lang={lang} />
+  <BookPromo lang={lang} />
   <About lang={lang} />
   <Testimonials lang={lang} />
   <Brief lang={lang} />
@@ -49,6 +52,7 @@ const { lang } = Astro.props;
 <Galleries lang={lang} />
 <Fab lang={lang} />
 <Showreel lang={lang} />
+<BookMini lang={lang} />
 
 <script>
   import '../scripts/main';

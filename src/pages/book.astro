@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import BookPage from '../components/BookPage.astro';
+import { useT, book } from '../i18n/ui';
+import og from '../assets/book/og.jpg';
+
+const t = useT('ar');
+const site = Astro.site!;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Book',
+  name: book.name.ar,
+  alternateName: book.name.en,
+  inLanguage: 'ar',
+  numberOfPages: book.pages,
+  bookFormat: 'https://schema.org/EBook',
+  isAccessibleForFree: true,
+  author: { '@type': 'Person', name: 'يزن أبوشعر' },
+  url: new URL('book/', new URL(base, site)).href,
+};
+---
+
+<Base lang="ar" path="book/" title={t('book.meta.title')} description={t('book.meta.description')} ogImage={og} jsonLd={jsonLd}>
+  <BookPage lang="ar" />
+</Base>
+
+<script>
+  import '../scripts/book';
+</script>

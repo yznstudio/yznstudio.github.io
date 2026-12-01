@@ -1,0 +1,135 @@
+---
+// Home page band for the book: a 3D book mockup and two clear actions. Nothing more.
+import { Image } from 'astro:assets';
+import Torn from './Torn.astro';
+import { useT, book, pick, type Lang } from '../i18n/ui';
+import cover from '../assets/book/cover.webp';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const page = lang === 'ar' ? `${base}book/` : `${base}en/book/`;
+const [titleA, titleB] = t('book.title').split('|');
+---
+
+<section class="promo bg-grid-dark" id="book" aria-labelledby="promo-title">
+  <Torn tone="ink" seed={11} />
+  <div class="container promo__grid">
+    <a class="b3d" href={page} aria-label={t('book.read')} data-cursor-label={t('book.open')}>
+      <span class="b3d__book">
+        <span class="b3d__pages" aria-hidden="true"></span>
+        <Image class="b3d__cover" src={cover} alt={pick(book.name, lang)} widths={[320, 640]} sizes="300px" />
+      </span>
+    </a>
+
+    <div class="promo__text" data-reveal>
+      <span class="kicker">{t('book.kicker')}</span>
+      <h2 class="promo__title display" id="promo-title">
+        <span>{titleA}</span> <span class="t-light">{titleB}</span>
+      </h2>
+      <p class="promo__lead">{t('book.short')}</p>
+      <p class="promo__stats tech" dir="ltr">{book.pages} PAGES · {book.chapters} CHAPTERS · {book.plates} PLATES</p>
+      <div class="promo__cta">
+        <a class="pill pill--accent" href={page}>{t('book.read')}</a>
+        <a class="pill pill--ghost" href={`${base}book/${book.file}`} download>{t('book.download')}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .promo {
+    position: relative;
+    padding-block: clamp(4rem, 9vw, 7.5rem);
+    overflow-x: clip;
+  }
+
+  .promo__grid {
+    display: grid;
+    gap: var(--sp-8);
+    align-items: center;
+  }
+
+  /* Book seen slightly from the side: Arabic books have the spine on the right,
+     so the page edges show on the left */
+  .b3d {
+    justify-self: center;
+    perspective: 1200px;
+    padding: var(--sp-4);
+  }
+
+  .b3d__book {
+    position: relative;
+    display: block;
+    width: min(60vw, 280px);
+    transform-style: preserve-3d;
+    transform: rotateY(26deg) rotateX(4deg);
+    transition: transform 0.8s var(--ease-spring);
+  }
+
+  .b3d:hover .b3d__book,
+  .b3d:focus-visible .b3d__book {
+    transform: rotateY(8deg) rotateX(2deg) translateY(-8px);
+  }
+
+  .b3d__book :global(.b3d__cover) {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 2px 6px 6px 2px;
+    box-shadow:
+      inset -6px 0 10px rgb(0 0 0 / 0.35),
+      0 30px 50px -18px rgb(0 0 0 / 0.85);
+    transform: translateZ(14px);
+  }
+
+  .b3d__pages {
+    position: absolute;
+    top: 1.5%;
+    bottom: 1.5%;
+    left: 0;
+    width: 28px;
+    background: repeating-linear-gradient(90deg, #f4efe8 0 2px, #d8d1c8 2px 3px);
+    transform-origin: left;
+    transform: rotateY(90deg) translateX(-14px);
+  }
+
+  .promo__text {
+    display: grid;
+    gap: var(--sp-4);
+    justify-items: start;
+  }
+
+  .promo__title {
+    margin: 0;
+    font-size: var(--fs-3xl);
+  }
+
+  .promo__lead {
+    margin: 0;
+    max-width: 46ch;
+    color: var(--text-muted);
+  }
+
+  .promo__stats {
+    margin: 0;
+    font-size: var(--fs-xs);
+    color: var(--accent);
+  }
+
+  .promo__cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-3);
+  }
+
+  @media (min-width: 900px) {
+    .promo__grid {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+  }
+</style>

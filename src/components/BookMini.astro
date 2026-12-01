@@ -1,0 +1,148 @@
+---
+// Corner card for the book. It takes the showreel's corner further down the page,
+// so only one of them is ever on screen.
+import { Image } from 'astro:assets';
+import { useT, type Lang } from '../i18n/ui';
+import cover from '../assets/book/cover.webp';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const page = lang === 'ar' ? `${base}book/` : `${base}en/book/`;
+const [titleA, titleB] = t('book.title').split('|');
+---
+
+<aside class="bm" data-book-mini aria-label={t('book.kicker')}>
+  <a class="bm__open" href={page} data-cursor-label={t('book.open')}>
+    <Image class="bm__cover" src={cover} alt="" widths={[120, 240]} sizes="80px" />
+    <span class="bm__text">
+      <span class="bm__tag">{t('book.popup')}</span>
+      <strong>{titleA} {titleB}</strong>
+      <span class="bm__cta">{t('book.read')} ←</span>
+    </span>
+  </a>
+  <button class="bm__x" type="button" data-book-dismiss aria-label={t('reel.dismiss')}>
+    <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4"></path></svg>
+  </button>
+</aside>
+
+<style>
+  .bm {
+    position: fixed;
+    bottom: var(--sp-6);
+    left: var(--sp-6);
+    z-index: 80;
+    width: 290px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(24px) rotate(-1.5deg);
+    transition:
+      opacity 0.4s var(--ease-out),
+      transform 0.5s var(--ease-spring),
+      visibility 0.4s;
+  }
+
+  .bm.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: rotate(-1.5deg);
+  }
+
+  .bm__open {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    padding: 8px;
+    background: var(--paper);
+    color: var(--ink-900);
+    text-decoration: none;
+    box-shadow: 0 22px 40px -14px rgb(0 0 0 / 0.6);
+  }
+
+  .bm__open :global(.bm__cover) {
+    flex: none;
+    width: 64px;
+    height: auto;
+    box-shadow: 0 6px 12px rgb(0 0 0 / 0.3);
+    transition: transform 0.4s var(--ease-spring);
+  }
+
+  .bm__open:hover :global(.bm__cover) {
+    transform: rotate(-6deg) scale(1.06);
+  }
+
+  .bm__text {
+    display: grid;
+    gap: 2px;
+    font-size: var(--fs-sm);
+    line-height: 1.3;
+  }
+
+  .bm__tag {
+    justify-self: start;
+    padding: 0 6px;
+    background: var(--accent);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+  }
+
+  .bm__cta {
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    color: var(--accent-on-cream);
+  }
+
+  :global([dir='ltr']) .bm__cta {
+    display: none;
+  }
+
+  .bm__x {
+    position: absolute;
+    top: -12px;
+    right: -12px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ink-900);
+    color: var(--paper);
+  }
+
+  /* Phones: a small round cover beside the WhatsApp button, like the showreel button */
+  @media (max-width: 767px) {
+    .bm {
+      bottom: max(1rem, env(safe-area-inset-bottom));
+      left: auto;
+      inset-inline-start: 1rem;
+      width: 52px;
+      transform: translateY(24px);
+    }
+    .bm.is-visible {
+      transform: none;
+    }
+    .bm__open {
+      width: 52px;
+      height: 52px;
+      padding: 0;
+      border: 3px solid var(--paper);
+      border-radius: 50%;
+      overflow: hidden;
+    }
+    .bm__open :global(.bm__cover) {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 15%;
+      box-shadow: none;
+    }
+    .bm__text,
+    .bm__x {
+      display: none;
+    }
+  }
+</style>

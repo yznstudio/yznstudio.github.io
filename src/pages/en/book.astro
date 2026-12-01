@@ -1,0 +1,30 @@
+---
+import Base from '../../layouts/Base.astro';
+import BookPage from '../../components/BookPage.astro';
+import { useT, book } from '../../i18n/ui';
+import og from '../../assets/book/og.jpg';
+
+const t = useT('en');
+const site = Astro.site!;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Book',
+  name: book.name.ar,
+  alternateName: book.name.en,
+  inLanguage: 'ar',
+  numberOfPages: book.pages,
+  bookFormat: 'https://schema.org/EBook',
+  isAccessibleForFree: true,
+  author: { '@type': 'Person', name: 'Yazan Aboushaar' },
+  url: new URL('en/book/', new URL(base, site)).href,
+};
+---
+
+<Base lang="en" path="book/" title={t('book.meta.title')} description={t('book.meta.description')} ogImage={og} jsonLd={jsonLd}>
+  <BookPage lang="en" />
+</Base>
+
+<script>
+  import '../../scripts/book';
+</script>

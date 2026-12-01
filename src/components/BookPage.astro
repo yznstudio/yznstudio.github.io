@@ -1,0 +1,570 @@
+---
+// The book's own page: a short intro, a page-flip reader and the PDF download.
+// The book is Arabic, so it always turns right-to-left, whatever the page language.
+import { Image } from 'astro:assets';
+import Logo from './Logo.astro';
+import { useT, contact, book, pick, type Lang } from '../i18n/ui';
+import cover from '../assets/book/cover.webp';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const other: Lang = lang === 'ar' ? 'en' : 'ar';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const home = lang === 'ar' ? base : `${base}en/`;
+const otherUrl = other === 'ar' ? `${base}book/` : `${base}en/book/`;
+const pdf = `${base}book/${book.file}`;
+const [titleA, titleB] = t('book.title').split('|');
+
+// Reading order, then reversed: the flip library turns left-to-right, and an Arabic book
+// opens the other way. A blank leaf keeps the back cover on its own side.
+const reading: number[] = [];
+for (let n = 1; n <= book.pages; n++) {
+  if (n === book.pages) reading.push(0);
+  reading.push(n);
+}
+const order = [...reading].reverse();
+const pad = (n: number) => String(n).padStart(3, '0');
+---
+
+<header class="top">
+  <a class="top__brand" href={home} aria-label={t('book.back')}>
+    <Logo />
+  </a>
+  <a class="top__back" href={home}>
+    <svg class="flip-x" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2"></path></svg>
+    {t('book.back')}
+  </a>
+  <a class="top__lang" href={otherUrl} hreflang={other} lang={other} data-lang-switch={other}>{other === 'en' ? 'EN' : 'ع'}</a>
+  <a class="top__dl" href={pdf} download data-book-download>
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4v11m0 0l-5-5m5 5l5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2"></path></svg>
+    <span>{t('book.download')}</span>
+  </a>
+</header>
+
+<main id="main" class="bookpage bg-grid-dark">
+  <section class="intro container">
+    <div class="intro__text">
+      <span class="kicker">{t('book.kicker')}</span>
+      <h1 class="intro__title display">
+        <span>{titleA}</span>
+        <span class="t-light">{titleB}</span>
+      </h1>
+      <p class="intro__sub" lang="ar">{t('book.subtitle')}</p>
+      <p class="intro__lead">{t('book.text')}</p>
+      <ul class="stats">
+        <li><strong class="tech">{book.pages}</strong>{t('book.pages')}</li>
+        <li><strong class="tech">{book.chapters}</strong>{t('book.chapters')}</li>
+        <li><strong class="tech">100+</strong>{t('book.exercises')}</li>
+        <li><strong class="tech">{book.plates}</strong>{t('book.plates')}</li>
+      </ul>
+      <div class="intro__cta">
+        <a class="pill pill--accent" href="#reader">{t('book.read')}</a>
+        <a class="pill pill--ghost" href={pdf} download data-book-download>
+          {t('book.download')} <span class="tech" dir="ltr">PDF · {book.sizeMb} MB</span>
+        </a>
+      </div>
+      {lang === 'en' && <p class="intro__note">{t('book.langNote')}</p>}
+    </div>
+    <a class="intro__cover" href="#reader" aria-label={t('book.read')}>
+      <Image src={cover} alt={pick(book.name, lang)} widths={[360, 720]} sizes="(min-width: 900px) 30vw, 70vw" loading="eager" />
+    </a>
+  </section>
+
+  <section class="reader" id="reader" aria-label={t('book.reader')} data-reader data-total={book.pages}>
+    <div class="reader__stage" data-stage>
+      <div class="reader__book" data-flip>
+        {
+          order.map((n) =>
+            n === 0 ? (
+              <div class="leaf leaf--blank" data-density="soft" data-n="0" />
+            ) : (
+              <div class="leaf" data-density={n === 1 || n === book.pages ? 'hard' : 'soft'} data-n={n}>
+                <img
+                  data-src={`${base}book/pages/${pad(n)}.webp`}
+                  data-srcset={`${base}book/pages/${pad(n)}-s.webp 560w, ${base}book/pages/${pad(n)}.webp 1100w`}
+                  sizes="(max-width: 700px) 92vw, 46vw"
+                  width="1100"
+                  height="1557"
+                  alt={`${t('book.page')} ${n}`}
+                  decoding="async"
+                  draggable="false"
+                />
+              </div>
+            ),
+          )
+        }
+      </div>
+      <noscript>
+        <p class="reader__nojs"><a href={pdf}>{t('book.download')}</a></p>
+      </noscript>
+    </div>
+
+    <div class="bar" dir="ltr">
+      <button class="bar__btn" type="button" data-book-next aria-label={t('book.next')}>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2"></path></svg>
+      </button>
+      <div class="bar__mid">
+        <span class="bar__count tech" data-book-count aria-live="polite">1 / {book.pages}</span>
+        <span class="bar__track" aria-hidden="true"><span class="bar__fill" data-book-progress></span></span>
+      </div>
+      <button class="bar__btn" type="button" data-book-prev aria-label={t('book.prev')}>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2"></path></svg>
+      </button>
+      <span class="bar__gap" aria-hidden="true"></span>
+      <button class="bar__btn" type="button" data-book-full aria-label={t('book.full')} title={t('book.full')}>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2"></path></svg>
+      </button>
+      <button class="bar__btn" type="button" data-book-share data-copied={t('book.copied')} aria-label={t('book.share')} title={t('book.share')}>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="6" cy="12" r="2.500" fill="none" stroke="currentColor" stroke-width="2"></circle><circle cx="18" cy="6" r="2.500" fill="none" stroke="currentColor" stroke-width="2"></circle><circle cx="18" cy="18" r="2.500" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="M8.300 10.800l7.400-3.600M8.300 13.200l7.400 3.600" stroke="currentColor" stroke-width="2"></path></svg>
+      </button>
+      <a class="bar__btn bar__btn--accent" href={pdf} download data-book-download aria-label={t('book.download')} title={t('book.download')}>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 4v11m0 0l-5-5m5 5l5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2"></path></svg>
+      </a>
+    </div>
+    <p class="reader__hint">{t('book.hint')}</p>
+  </section>
+
+  <section class="inside container" aria-labelledby="inside-title">
+    <h2 class="inside__title display" id="inside-title">{t('book.inside')}</h2>
+    <ol class="parts">
+      {
+        book.parts.map((p, i) => (
+          <li class="part">
+            <span class="part__num tech">0{i + 1}</span>
+            <h3 class="part__name">{pick(p.name, lang)}</h3>
+            <p>{pick(p.text, lang)}</p>
+            <span class="part__ch tech" dir="ltr">CH {p.chapters}</span>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="end container">
+    <p class="end__by">{t('book.by')}</p>
+    <div class="end__cta">
+      <a class="pill pill--accent" href={pdf} download data-book-download>{t('book.download')}</a>
+      <a class="pill pill--ghost" href={home}>{t('book.portfolio')}</a>
+      <a class="pill pill--ghost" href={`https://wa.me/${contact.phone}`} target="_blank" rel="noopener noreferrer">{t('footer.cta')}</a>
+    </div>
+  </section>
+</main>
+
+<style>
+  .top {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-4);
+    padding: var(--sp-3) var(--gutter);
+    background: rgb(22 22 22 / 0.92);
+    border-bottom: 1px solid rgb(255 255 255 / 0.08);
+    backdrop-filter: blur(8px);
+  }
+
+  .top__brand {
+    display: block;
+    width: 74px;
+    color: var(--paper);
+  }
+
+  .top__brand :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .top__back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-1);
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+
+  .top__back:hover {
+    color: var(--paper);
+  }
+
+  .top__lang {
+    margin-inline-start: auto;
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .top__dl {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-height: 44px;
+    padding: 0 var(--sp-4);
+    border-radius: var(--radius-pill);
+    background: var(--accent);
+    color: var(--ink-900);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  :global([dir='rtl']) .flip-x {
+    transform: scaleX(-1);
+  }
+
+  .bookpage {
+    color: var(--text);
+    overflow-x: clip;
+  }
+
+  /* ---------- Intro ---------- */
+  .intro {
+    display: grid;
+    gap: var(--sp-8);
+    align-items: center;
+    padding-block: clamp(2.5rem, 6vw, 5rem) clamp(2rem, 5vw, 4rem);
+  }
+
+  .intro__text {
+    display: grid;
+    gap: var(--sp-4);
+    justify-items: start;
+  }
+
+  .intro__title {
+    display: grid;
+    margin: 0;
+    font-size: clamp(2.6rem, 1.2rem + 5vw, 5.5rem);
+    line-height: 1.05;
+  }
+
+  .intro__sub {
+    margin: 0;
+    font-size: var(--fs-lg, 1.35rem);
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .intro__lead {
+    margin: 0;
+    max-width: 48ch;
+    color: var(--text-muted);
+  }
+
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .stats li {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--sp-2);
+    padding: var(--sp-1) var(--sp-4);
+    border: 1px solid rgb(255 255 255 / 0.2);
+    border-radius: var(--radius-pill);
+    font-size: var(--fs-sm);
+  }
+
+  .stats strong {
+    color: var(--accent);
+  }
+
+  .intro__cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-3);
+    margin-top: var(--sp-2);
+  }
+
+  .intro__cta .tech {
+    font-size: var(--fs-xs);
+    opacity: 0.75;
+  }
+
+  .intro__note {
+    margin: 0;
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+  }
+
+  .intro__cover {
+    justify-self: center;
+    width: min(70vw, 320px);
+    rotate: -4deg;
+    box-shadow:
+      0 40px 60px -20px rgb(0 0 0 / 0.8),
+      -10px 0 0 -2px #d9d3cc;
+    transition: rotate 0.6s var(--ease-spring), transform 0.6s var(--ease-spring);
+  }
+
+  .intro__cover:hover {
+    rotate: 0deg;
+    transform: translateY(-8px);
+  }
+
+  .intro__cover :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  @media (min-width: 900px) {
+    .intro {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    }
+  }
+
+  /* ---------- Reader ---------- */
+  .reader {
+    padding: var(--sp-8) var(--gutter) var(--sp-12);
+    background: radial-gradient(ellipse at 50% 40%, #2d2b29, #161616 70%);
+    scroll-margin-top: 60px;
+  }
+
+  .reader__stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    /* A spread is about 1.41 times as wide as it is tall: fit it inside the screen */
+    width: min(100%, calc((100dvh - 230px) * 1.41));
+    margin: 0 auto;
+  }
+
+  .reader__book {
+    width: 100%;
+    filter: drop-shadow(0 30px 40px rgb(0 0 0 / 0.6));
+  }
+
+  .leaf {
+    background: #fbf8f4;
+    overflow: hidden;
+  }
+
+  .leaf img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .leaf--blank {
+    background: #f2ede6;
+  }
+
+  .reader__stage:fullscreen {
+    width: 100%;
+    height: 100%;
+    padding: var(--sp-4);
+    background: #161616;
+  }
+
+  .reader__stage:fullscreen .reader__book {
+    width: min(100%, calc((100dvh - 32px) * 1.41));
+  }
+
+  .reader__nojs {
+    text-align: center;
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    width: min(100%, 640px);
+    margin: var(--sp-6) auto 0;
+    padding: 6px;
+    border-radius: var(--radius-pill);
+    background: var(--ink-900);
+    box-shadow: 0 12px 30px rgb(0 0 0 / 0.4);
+  }
+
+  .bar__btn {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.08);
+    color: var(--paper);
+    transition: background-color 0.25s;
+  }
+
+  .bar__btn:hover {
+    background: rgb(255 255 255 / 0.18);
+  }
+
+  .bar__btn--accent {
+    background: var(--accent);
+    color: var(--ink-900);
+  }
+
+  .bar__btn--accent:hover {
+    background: var(--accent);
+    filter: brightness(1.08);
+  }
+
+  .bar__mid {
+    flex: 1;
+    display: grid;
+    gap: 6px;
+    justify-items: center;
+    min-width: 0;
+  }
+
+  .bar__count {
+    font-size: var(--fs-sm);
+  }
+
+  .bar__track {
+    position: relative;
+    width: 100%;
+    height: 3px;
+    border-radius: 2px;
+    background: rgb(255 255 255 / 0.14);
+    overflow: hidden;
+  }
+
+  /* Reading runs right to left, so the bar fills from the right */
+  .bar__fill {
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform-origin: right;
+    transform: scaleX(0);
+    transition: transform 0.5s var(--ease-out);
+  }
+
+  .bar__gap {
+    width: 1px;
+    height: 24px;
+    background: rgb(255 255 255 / 0.14);
+  }
+
+  .reader__hint {
+    margin: var(--sp-3) 0 0;
+    text-align: center;
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+  }
+
+  /* ---------- Inside ---------- */
+  .inside {
+    padding-block: clamp(3rem, 7vw, 6rem) 0;
+  }
+
+  .inside__title {
+    margin: 0 0 var(--sp-8);
+    font-size: var(--fs-2xl, 2.4rem);
+  }
+
+  .parts {
+    display: grid;
+    gap: var(--sp-3);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .part {
+    position: relative;
+    display: grid;
+    gap: var(--sp-2);
+    padding: var(--sp-6);
+    background: var(--paper);
+    color: var(--ink-900);
+  }
+
+  .part:nth-child(3) {
+    background: var(--accent);
+  }
+
+  .part__num {
+    font-size: var(--fs-xl);
+    font-weight: 700;
+  }
+
+  .part__name {
+    margin: 0;
+    font-size: var(--fs-md);
+    font-weight: 700;
+  }
+
+  .part p {
+    margin: 0;
+    font-size: var(--fs-sm);
+  }
+
+  .part__ch {
+    font-size: var(--fs-xs);
+    opacity: 0.6;
+  }
+
+  @media (min-width: 800px) {
+    .parts {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .end {
+    display: grid;
+    justify-items: center;
+    gap: var(--sp-6);
+    padding-block: clamp(3rem, 7vw, 6rem);
+    text-align: center;
+  }
+
+  .end__by {
+    margin: 0;
+    max-width: 52ch;
+    color: var(--text-muted);
+  }
+
+  .end__cta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--sp-3);
+  }
+
+  @media (max-width: 600px) {
+    .top__back {
+      display: none;
+    }
+    .top__dl span {
+      display: none;
+    }
+    .top__dl {
+      width: 44px;
+      padding: 0;
+      justify-content: center;
+    }
+    .reader {
+      padding-inline: var(--sp-3);
+    }
+    .reader__stage {
+      width: min(100%, calc((100dvh - 200px) * 0.707));
+    }
+    .bar__gap,
+    .bar [data-book-full] {
+      display: none;
+    }
+  }
+</style>
