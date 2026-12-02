@@ -567,6 +567,46 @@ function updateReelMini(heroEl: Element | null, footerEl: Element | null) {
   }
 }
 
+/* ---------- Book announcement ---------- */
+const bookAd = $<HTMLDialogElement>('[data-book-popup]');
+if (bookAd) {
+  const AD_KEY = 'yzn-book-ad';
+  const forced = new URLSearchParams(location.search).has('book');
+  let seen = false;
+  try {
+    seen = sessionStorage.getItem(AD_KEY) === '1';
+  } catch {
+    /* storage unavailable */
+  }
+  const openAd = () => {
+    // Never on top of a gallery, the video or the menu: try again a little later
+    if (menuOpen || $('dialog[open]')) {
+      setTimeout(openAd, 3000);
+      return;
+    }
+    bookAd.showModal();
+    if (cursor) bookAd.append(cursor);
+    lenis?.stop();
+    try {
+      sessionStorage.setItem(AD_KEY, '1');
+    } catch {
+      /* shown again next time */
+    }
+  };
+  bookAd.addEventListener('close', () => {
+    if (cursor) document.body.prepend(cursor);
+    lenis?.start();
+  });
+  bookAd.addEventListener('click', (e) => {
+    const onBackdrop = e.target === bookAd;
+    const got = (e.target as Element).closest('[data-book-get]');
+    // Let the download start before the dialog goes away
+    if (onBackdrop || got) setTimeout(() => bookAd.close(), got ? 400 : 0);
+  });
+  // After the intro has played; straight away on request
+  if (forced || (!seen && !initial)) setTimeout(openAd, forced ? 800 : 4500);
+}
+
 /* ---------- Floating WhatsApp button (mobile) ---------- */
 const fab = $('[data-fab]');
 const footer = $('#contact');
