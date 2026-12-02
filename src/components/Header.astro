@@ -14,7 +14,7 @@ const otherUrl = other === 'ar' ? base : `${base}en/`;
 const links = [
   { href: '#work', label: t('nav.work') },
   { href: '#about', label: t('nav.about') },
-  { href: '#book', label: t('nav.book') },
+  { href: '#book', label: t('nav.books') },
   { href: '#brief', label: t('nav.brief') },
   { href: '#faq', label: t('nav.faq') },
   { href: '#contact', label: t('nav.contact') },
@@ -37,6 +37,7 @@ const links = [
     </span>
     <a class="bar__tab bar__tab--1" href="#work"><span class="tech">01</span>{t('nav.work')}</a>
     <a class="bar__tab bar__tab--2" href="#about"><span class="tech">02</span>{t('nav.about')}</a>
+    <a class="bar__tab bar__tab--3" href="#book"><span class="tech">03</span>{t('nav.books')}</a>
     <a
       class="bar__lang"
       href={otherUrl}
@@ -111,7 +112,7 @@ const links = [
     position: relative;
     z-index: 2;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 56px 56px;
+    grid-template-columns: minmax(0, 1.25fr) repeat(4, minmax(0, 1fr)) 56px 56px;
     height: 56px;
   }
 
@@ -212,6 +213,10 @@ const links = [
 
   .bar__tab--2 {
     background: var(--sticker);
+  }
+
+  .bar__tab--3 {
+    background: var(--coral-700);
   }
 
   .bar__tab:hover {

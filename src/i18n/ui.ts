@@ -51,7 +51,7 @@ export const ui = {
     'model.explode': 'تفكيك',
     'model.color': 'اللون',
     'nav.brief': 'ابدأ مشروعك',
-    'nav.book': 'الكتاب',
+    'nav.books': 'الكتب',
     'book.meta.title': 'الرسم التقني للمعماريين | كتاب مجاني من YZN',
     'book.meta.description': 'كتاب عربي مجاني لطلاب السنة الأولى عمارة: من المسقط إلى المجسّم. 115 صفحة، 16 فصلًا، أكثر من 100 تمرين و8 لوحات. تصفّحه أونلاين أو نزّله PDF.',
     'book.kicker': 'كتاب جديد · مجاني',
@@ -237,7 +237,7 @@ export const ui = {
     'model.explode': 'Explode',
     'model.color': 'Colour',
     'nav.brief': 'Start a project',
-    'nav.book': 'The book',
+    'nav.books': 'Books',
     'book.meta.title': 'Technical Illustration for Architects | Free book by YZN',
     'book.meta.description': 'A free Arabic-language book for first-year architecture students: from plan to 3D projection. 115 pages, 16 chapters, 100+ exercises and 8 plates. Read it online or download the PDF.',
     'book.kicker': 'New book · Free',
@@ -456,6 +456,7 @@ export const book = {
   plates: 8,
   sizeMb: 19,
   name: { ar: 'الرسم التقني للمعماريين: من المسقط إلى المجسّم', en: 'Technical Illustration for Architects' },
+  heroName: { ar: 'الرسم التقني للمعماريين', en: 'Technical illustration for architects' },
   parts: [
     {
       name: { ar: 'الأساسيات', en: 'Foundations' },
