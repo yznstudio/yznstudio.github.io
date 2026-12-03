@@ -52,7 +52,7 @@ const csp = [
   "style-src 'self'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
-  "connect-src 'self' blob:",
+  "connect-src 'self' blob: https://gateway.umami.is",
   "media-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
@@ -94,5 +94,8 @@ const csp = [
   <body>
     <a class="skip-link" href="#main">{t('skip')}</a>
     <slot />
+    <script>
+      import '../scripts/analytics';
+    </script>
   </body>
 </html>

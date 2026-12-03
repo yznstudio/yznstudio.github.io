@@ -1,6 +1,7 @@
 // Page-flip reader for the book page. Pages are loaded just ahead of the reader.
 import { PageFlip } from '../vendor/page-flip.js';
 import '../vendor/page-flip.css';
+import { track } from './analytics';
 
 const root = document.querySelector<HTMLElement>('[data-reader]');
 const el = root?.querySelector<HTMLElement>('[data-flip]');
@@ -43,6 +44,12 @@ if (root && el) {
   });
   flip.loadFromHTML(leaves);
 
+  // How far people read: each milestone is reported once
+  const milestones = [2, 10, 29, 58, 87, 113];
+  const report = (page: number) => {
+    while (milestones.length && page >= milestones[0]) track('book-read', { page: milestones.shift()! });
+  };
+
   // Reading page numbers of what is on screen
   const update = () => {
     const i = flip.getCurrentPageIndex();
@@ -53,6 +60,7 @@ if (root && el) {
     const first = seen.length ? Math.min(...seen) : total;
     const lastSeen = seen.length ? Math.max(...seen) : total;
     count.textContent = first === lastSeen ? `${first} / ${total}` : `${first}–${lastSeen} / ${total}`;
+    report(lastSeen);
     progress.style.transform = `scaleX(${lastSeen / total})`;
   };
   flip.on('flip', update);

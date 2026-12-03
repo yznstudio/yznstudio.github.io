@@ -1,5 +1,6 @@
 import { initIg, resumeIg } from './ig';
 import { initBrief } from './brief';
+import { track } from './analytics';
 import Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -349,6 +350,7 @@ function openGallery(id: string, trigger?: HTMLElement | null) {
   if (cursor) dialog.append(cursor);
   dialog.scrollTop = 0;
   resumeIg(dialog);
+  track('project-open', { project: id });
   lenis?.stop();
   history.replaceState(null, '', `#work-${id}`);
 }
@@ -585,6 +587,7 @@ if (bookAd) {
       return;
     }
     bookAd.showModal();
+    track('popup-shown');
     if (cursor) bookAd.append(cursor);
     lenis?.stop();
     try {
