@@ -1,0 +1,106 @@
+---
+// Home page band for the laptop finder: the first question, right here.
+// Picking a job opens the finder at the second question.
+import Title from './Title.astro';
+import Torn from './Torn.astro';
+import { useT, pick, type Lang } from '../i18n/ui';
+import { uses } from '../data/laptops';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const page = lang === 'ar' ? `${base}laptop/` : `${base}en/laptop/`;
+---
+
+<section class="lpp" id="laptop" aria-labelledby="lpp-title">
+  <Torn tone="coral" seed={17} />
+  <div class="container lpp__grid">
+    <div class="lpp__head" data-reveal>
+      <span class="lpp__kicker">{t('lp.kicker')}</span>
+      <h2 class="lpp__title display" id="lpp-title"><Title text={t('lp.title')} /></h2>
+      <p>{t('lp.short')}</p>
+    </div>
+    <div data-reveal>
+      <p class="lpp__q">{t('lp.q1')}</p>
+      <ul class="lpp__jobs">
+        {uses.map((u) => <li><a href={`${page}?for=${u.id}`}>{pick(u.name, lang)}</a></li>)}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .lpp {
+    position: relative;
+    padding-block: clamp(4rem, 8vw, 6.5rem);
+    background: var(--accent);
+    color: var(--ink-900);
+  }
+  .lpp__grid {
+    display: grid;
+    gap: var(--sp-8);
+    align-items: end;
+  }
+  .lpp__head {
+    display: grid;
+    gap: var(--sp-3);
+    justify-items: start;
+  }
+  .lpp__head p {
+    margin: 0;
+    max-width: 44ch;
+  }
+  .lpp__kicker {
+    padding: 2px 10px;
+    background: var(--ink-900);
+    color: var(--paper);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+  }
+  .lpp__title {
+    margin: 0;
+    font-size: var(--fs-2xl);
+    line-height: 1.1;
+  }
+  /* Arabic dots above and below the line need more room */
+  .lpp__title:lang(ar) {
+    line-height: 1.4;
+  }
+  .lpp__q {
+    margin: 0 0 var(--sp-3);
+    font-size: var(--fs-md);
+    font-weight: 700;
+  }
+  .lpp__jobs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .lpp__jobs a {
+    display: grid;
+    place-items: center;
+    min-height: 48px;
+    padding: 0 var(--sp-4);
+    border: 1.5px solid var(--ink-900);
+    border-radius: var(--radius-pill);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.25s, color 0.25s;
+  }
+  .lpp__jobs a:hover {
+    background: var(--ink-900);
+    color: var(--paper);
+  }
+  @media (min-width: 900px) {
+    .lpp__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

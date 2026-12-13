@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import LaptopPage from '../components/LaptopPage.astro';
+import { useT } from '../i18n/ui';
+import { UPDATED } from '../data/laptops';
+
+const t = useT('ar');
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: t('lp.meta.title'),
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any',
+  isAccessibleForFree: true,
+  inLanguage: 'ar',
+  dateModified: UPDATED,
+  url: new URL(`${base}laptop/`, Astro.site).href,
+};
+---
+
+<Base lang="ar" path="laptop/" title={t('lp.meta.title')} description={t('lp.meta.description')} jsonLd={jsonLd}>
+  <LaptopPage lang="ar" />
+</Base>
+
+<script>
+  import '../scripts/laptop';
+</script>
