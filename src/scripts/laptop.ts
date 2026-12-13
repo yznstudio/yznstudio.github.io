@@ -17,7 +17,8 @@ if (root) {
   const el = (tag: string, cls = '', text = '') => {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
-    if (text) n.textContent = text;
+    // Keeps the $ before the number inside Arabic sentences
+    if (text) n.textContent = text.replace(/\$\d+/g, '\u2066$&\u2069');
     return n;
   };
   const ltr = <T extends HTMLElement>(n: T) => {
@@ -119,7 +120,7 @@ if (root) {
   const render = () => {
     const use = uses.find((u) => u.id === state.use)!;
     const budget = budgets.find((b) => b.id === state.budget)!;
-    const { picks, enoughFrom, brandWeak, none, nearest } = choose(use.id, budget.id, state.brand);
+    const { picks, enoughFrom, brandWeak, cheaper, none, nearest } = choose(use.id, budget.id, state.brand);
     out.textContent = '';
 
     const [first, ...rest] = picks;
@@ -137,20 +138,34 @@ if (root) {
       out.append(gone);
     }
     if (brandWeak) out.append(el('p', 'msg msg--warn', fill(s.brandWeak, { brand: state.brand, work: use.name[lang] })));
-    else if (first.fit === 'weak') {
+    else if (cheaper) {
+      const c = cheaper.pick.laptop;
+      const values = {
+        name: `\u2066${first.laptop.name}\u2069`,
+        cheap: `\u2066${c.name}\u2069`,
+        price: `$${c.price[0]}`,
+        save: `$${first.laptop.price[0] - c.price[0]}`,
+        work: use.name[lang],
+      };
+      const box = el('div', 'msg msg--warn');
+      box.append(el('strong', '', s[`${cheaper.kind}Title`]), el('p', '', fill(s[cheaper.kind], values)));
+      const play = fitOf(first.laptop, 'gaming');
+      if (cheaper.kind !== 'same' && use.id !== 'gaming' && (play === 'great' || play === 'good')) box.append(el('p', '', s.overPlay));
+      box.append(el('p', 'msg__tip', fill(s.overTip, values)));
+      out.append(box);
+    } else if (first.fit === 'weak') {
       const warn = el('div', 'msg msg--warn');
       warn.append(el('strong', '', s.lowTitle), el('p', '', s.low.replace('{work}', use.name[lang])));
       if (enoughFrom) warn.append(el('p', '', s.lowFrom.replace('{price}', `$${enoughFrom}`)));
       out.append(warn);
     }
-    else if (!state.brand && first.laptop.price[1] < budget.from) out.append(el('p', 'msg msg--ok', s.less));
 
     const l = first.laptop;
     const best = el('article', 'best');
     const shot = el('div', 'shot');
-    root.querySelector('[data-q3]')!.textContent = first.fit === 'weak' ? s.q3weak : s.q3;
+    root.querySelector('[data-q3]')!.textContent = cheaper || first.fit === 'weak' ? s.q3weak : s.q3;
     const frame = el('div', 'shot__frame');
-    frame.append(el('span', 'shot__tag', first.fit === 'weak' ? s.bestWeak : s.best), photo(l));
+    frame.append(el('span', 'shot__tag', cheaper ? s.bestOver : first.fit === 'weak' ? s.bestWeak : s.best), photo(l));
     shot.append(frame, official(l), el('small', 'shot__note', s.photo));
     const info = el('div');
     info.append(ltr(el('h3', 'best__name', l.name)), price(l), tags(first), specs(l));
@@ -173,11 +188,14 @@ if (root) {
         b.dir = 'ltr';
         b.textContent = p.laptop.name;
         name.append(b);
-        const { why, when } = compare(p.laptop, l, use.id, state.brand);
+        const advised = p === cheaper?.pick;
+        const { why, when } = advised ? { why: [], when: undefined } : compare(p.laptop, l, use.id, state.brand);
+        if (advised) card.classList.add('alt--tip');
         const no = el('div', 'why');
         const ul = el('ul');
         why.forEach((w) => ul.append(el('li', '', w[lang])));
-        no.append(el('h5', '', s.why), ul);
+        if (advised) no.append(el('h5', '', s.tip), el('p', '', fill(s.tipWhy, { save: `$${l.price[0] - p.laptop.price[0]}` })));
+        else no.append(el('h5', '', s.why), ul);
         const pic = el('div', 'alt__photo');
         const img = photo(p.laptop);
         img.loading = 'lazy';

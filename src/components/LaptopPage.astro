@@ -18,7 +18,7 @@ const otherUrl = other === 'ar' ? `${base}laptop/` : `${base}en/laptop/`;
 const updated = UPDATED.split('-').reverse().join('/');
 const note = t('lp.note').replace('{date}', updated);
 const strings = Object.fromEntries(
-  ['best', 'alt', 'great', 'good', 'weak', 'pros', 'cons', 'approx', 'cpu', 'gpu', 'ram', 'ssd', 'screen', 'less', 'low', 'lowTitle', 'lowFrom', 'q3', 'q3weak', 'bestWeak', 'why', 'when', 'greatShort', 'goodShort', 'weakShort', 'noneTitle', 'noneBudget', 'noneUse', 'noneThen', 'brandWeak', 'body', 'cooling', 'weight', 'battery', 'upgrade', 'unknown', 'kg', 'upYes', 'upPart', 'upNo', 'upMax', 'official', 'more', 'also', 'no', 'photo', 'advice', 'share', 'shareText'].map((k) => [
+  ['best', 'alt', 'great', 'good', 'weak', 'pros', 'cons', 'approx', 'cpu', 'gpu', 'ram', 'ssd', 'screen', 'overTitle', 'over', 'overPlay', 'overTip', 'unfitTitle', 'unfit', 'sameTitle', 'same', 'bestOver', 'tip', 'tipWhy', 'low', 'lowTitle', 'lowFrom', 'q3', 'q3weak', 'bestWeak', 'why', 'when', 'greatShort', 'goodShort', 'weakShort', 'noneTitle', 'noneBudget', 'noneUse', 'noneThen', 'brandWeak', 'body', 'cooling', 'weight', 'battery', 'upgrade', 'unknown', 'kg', 'upYes', 'upPart', 'upNo', 'upMax', 'official', 'more', 'also', 'no', 'photo', 'advice', 'share', 'shareText'].map((k) => [
     k,
     t(`lp.${k}` as Parameters<typeof t>[0]),
   ]),
@@ -402,8 +402,15 @@ const faq = group('faq', 16);
   .panel :global(.when strong) {
     font-weight: 700;
   }
-  .panel :global(.msg--ok) {
-    background: var(--sticker);
+  .panel :global(.msg .msg__tip) {
+    margin-top: var(--sp-2);
+    font-weight: 700;
+  }
+  .panel :global(.alt--tip) {
+    outline: 4px solid var(--accent);
+  }
+  .panel :global(.why p) {
+    margin: 0;
   }
 
   .panel :global(.best) {

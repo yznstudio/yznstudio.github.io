@@ -261,6 +261,8 @@ export interface Result {
   picks: Pick[];
   /** The cheapest laptop that is comfortable for this work, when the budget is too low */
   enoughFrom?: number;
+  /** A cheaper laptop we recommend instead: the first is overkill, unfit for this work, or no better */
+  cheaper?: { pick: Pick; kind: 'over' | 'unfit' | 'same' };
   /** The chosen brand only has weak laptops here while others have better ones */
   brandWeak: boolean;
   /** The chosen brand has nothing here: 'budget' at this price, 'use' for this work at all */
@@ -274,7 +276,7 @@ export function choose(useId: UseId, budgetId: string, brand = ''): Result {
   const b = budgets.find((x) => x.id === budgetId)!;
   const pool = laptops.filter((l) => !l.flags.some((f) => u.avoid?.includes(f)));
   const all = pool
-    .filter((l) => (l.price[0] + l.price[1]) / 2 <= b.to && l.price[0] >= (b.id === 'max' ? 1100 : b.from * 0.6))
+    .filter((l) => (l.price[0] + l.price[1]) / 2 <= b.to)
     .map((l) => {
       // Being cheaper breaks ties: never push people to spend for nothing
       const saving = (1 - l.price[0] / Math.min(b.to, 3200)) * (b.id === 'max' ? 0.14 : 0.06);
@@ -284,19 +286,38 @@ export function choose(useId: UseId, budgetId: string, brand = ''): Result {
     })
     .sort((a, c) => c.score - a.score);
 
-  // With a brand, its laptops come first and the best of the others follow for comparison
+  // The first choice is always priced inside the chosen budget. When something cheaper does
+  // the work just as well, it is returned as `cheaper` and the page recommends it.
+  const inside = (p: Pick) => (p.laptop.price[0] + p.laptop.price[1]) / 2 >= b.from;
   const own = pool.filter((l) => brandOf(l) === brand);
   const mine = all.filter((p) => brandOf(p.laptop) === brand);
-  const ranked = brand ? [...mine.slice(0, 3), ...all.filter((p) => brandOf(p.laptop) !== brand)] : all;
-  const none = !brand || mine.length ? undefined : own.length ? 'budget' : 'use';
+  const found = brand ? mine.some(inside) : true;
+  const none = found ? undefined : own.length ? 'budget' : 'use';
   const far = (l: Laptop) => Math.max(l.price[0] - b.to, b.from - l.price[1]);
-  const nearest = none === 'budget' ? [...own].sort((a, c) => far(a) - far(c))[0] : undefined;
+  // Prefer one that can do the work over one that only has the right price
+  const able = own.filter((l) => meets(l, u));
+  const nearest = none === 'budget' ? [...(able.length ? able : own)].sort((x, y) => far(x) - far(y))[0] : undefined;
 
-  const ok = (mine.length ? own : pool).filter((l) => meets(l, u)).sort((a, c) => a.price[0] - c.price[0])[0];
+  const list = brand && found ? mine : all;
+  const main = list.find(inside) ?? list[0];
+  const top = list[0];
+  // A small difference is not worth a warning, unless the first cannot do the work
+  const worth = main.fit === 'weak' || main.laptop.price[0] - top.laptop.price[0] >= 150;
+  const cheaper = top !== main && top.fit !== 'weak' && worth ? top : undefined;
+  const stronger = !!cheaper && (main.laptop.gpu > cheaper.laptop.gpu * 1.1 || main.laptop.cpu > cheaper.laptop.cpu * 1.1);
+  const kind = main.fit === 'weak' ? 'unfit' : stronger ? 'over' : 'same';
+
+  // Then: the cheaper advice, the brand's nearest, the same budget, and the rest
+  const order = [main, cheaper, all.find((p) => p.laptop === nearest), ...list.filter(inside), ...(found ? list : []), ...all.filter(inside), ...all];
+  const picks = [...new Set(order.filter((p): p is Pick => !!p))].slice(0, 4);
+
+  const ok = (found && brand ? own : pool).filter((l) => meets(l, u)).sort((x, y) => x.price[0] - y.price[0])[0];
+  const low = main.fit === 'weak' && !cheaper;
   return {
-    picks: ranked.slice(0, 4),
-    enoughFrom: (!ranked.length || ranked[0].fit === 'weak') && ok && ok.price[1] > b.to ? ok.price[0] : undefined,
-    brandWeak: !!mine.length && ranked[0].fit === 'weak' && all.some((p) => p.fit !== 'weak'),
+    picks,
+    enoughFrom: low && ok && ok.price[1] > b.to ? ok.price[0] : undefined,
+    brandWeak: low && !!brand && found && all.some((p) => p.fit !== 'weak'),
+    cheaper: cheaper ? { pick: cheaper, kind } : undefined,
     none,
     nearest,
   };
